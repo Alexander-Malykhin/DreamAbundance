@@ -1,0 +1,56 @@
+services:
+  migrate:
+    image: ${COMPOSE_PROJECT_NAME:-dream-abundance}-migrate:dev
+    environment:
+      JWT_SECRET: ${DEV_JWT_SECRET:?Run node scripts/docker-setup.mjs first}
+  api:
+    image: ${COMPOSE_PROJECT_NAME:-dream-abundance}-api:dev
+    user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
+    build:
+      dockerfile: Dockerfile.dev
+    read_only: false
+    environment:
+      NODE_ENV: development
+      JWT_SECRET: ${DEV_JWT_SECRET:?Run node scripts/docker-setup.mjs first}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      TRUST_PROXY_HOPS: 0
+      DB_SSL_CA: ""
+      DB_LOGGING: "false"
+    command: ["node", "--watch", "src/server.js"]
+    volumes: !override
+      - ./backend/src:/app/src
+      - ./backend/scripts:/app/scripts
+      - ./backend/migrations:/app/migrations
+      - ./backend/uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+  frontend:
+    image: ${COMPOSE_PROJECT_NAME:-dream-abundance}-frontend:dev
+    build: !override
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    read_only: false
+    environment:
+      DEV_HOST: 0.0.0.0
+      DEV_API_TARGET: http://api:3000
+      DEV_POLL: "true"
+    command: ["npm", "run", "dev"]
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - ./frontend/scripts:/app/scripts
+      - ./frontend/deploy:/app/deploy
+      - ./frontend/index.html:/app/index.html
+      - ./frontend/vite.config.js:/app/vite.config.js
+    ports: !override
+      - "127.0.0.1:5173:5173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s

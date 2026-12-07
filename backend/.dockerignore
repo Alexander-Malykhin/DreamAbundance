@@ -1,0 +1,16 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+uploads
+coverage
+tests
+docs
+*.log
+*.zip
+.DS_Store
+.secrets
+backups
+.github
+.vscode

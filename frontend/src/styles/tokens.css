@@ -1,0 +1,84 @@
+/* Brand primitives and semantic roles, shared by CSS and Tailwind utilities. */
+@theme static {
+    --font-sans: 'Open Sans', Arial, sans-serif;
+    --radius-control: 0.5625rem;
+    --radius-card: 1rem;
+    --radius-panel: 1.25rem;
+    --shadow-card: 0 20px 60px #0006;
+    --shadow-glow: 0 8px 40px #ff83bb26;
+    --color-pink: #ff83bb;
+    --color-pink-hover: #ff9ac8;
+    --color-pink-soft: #fbd9e9;
+    --color-mint: #83e5de;
+    --color-mango: #ffd373;
+    --color-coffee: #d7bc9a;
+    --color-background: #0c0b10;
+    --color-background-soft: #111016;
+    --color-background-footer: #09080d;
+    --color-surface: #16141e;
+    --color-surface-raised: #1d1725;
+    --color-surface-deep: #14121b;
+    --color-surface-dialog: #17121e;
+    --color-input: #100d16;
+    --color-text: #f8f2f7;
+    --color-text-body: #b6afc0;
+    --color-text-muted: #a19aa9;
+    --color-text-soft: #e3dce8;
+    --color-on-accent: #180b15;
+    --color-border: #ffffff1a;
+    --color-border-subtle: #ffffff0b;
+    --color-border-accent: #ff83bb60;
+    --color-border-strong: #704155;
+    --color-accent-wash: #ff83bb0e;
+    --color-focus: #83e5de;
+    --color-header-glass: #0c0b10ed;
+    --color-overlay: #06030bcc;
+    --color-map-ground: #14171f;
+    --color-map-block: #20232b;
+    --color-map-outline: #2c303a;
+    --color-map-water: #172b33;
+    --color-map-bank: #29454d;
+    --color-map-road: #4b4c58;
+    --color-map-lane: #292b35;
+}
+:root {
+    --gradient-section: linear-gradient(135deg, #14111b 0%, #0d0c12 80%);
+    --gradient-card: linear-gradient(
+        160deg,
+        var(--color-surface-raised),
+        var(--color-surface-deep)
+    );
+    --shadow-card: 0 20px 60px #0006;
+    --shadow-image: 0 26px 30px #0008;
+    --shadow-dialog: 0 30px 140px #0009;
+    --shadow-glow: 0 8px 40px #ff83bb26;
+    --radius-control: 0.5625rem;
+    --radius-card: 1rem;
+    --radius-panel: 1.25rem;
+    --radius-pill: 100vmax;
+    --container-max: 80rem;
+    --page-gutter: 3.5rem;
+    --header-height: 5.875rem;
+    --section-space: 6.875rem;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 180ms;
+    --duration-normal: 300ms;
+    --duration-reveal: 900ms;
+}
+@media (max-width: 1180px) {
+    :root {
+        --page-gutter: 2rem;
+    }
+}
+@media (max-width: 900px) {
+    :root {
+        --section-space: 5.3125rem;
+    }
+}
+@media (max-width: 640px) {
+    :root {
+        --page-gutter: 1.25rem;
+        --section-space: 4.125rem;
+        --header-height: 4.875rem;
+    }
+}

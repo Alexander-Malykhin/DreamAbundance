@@ -1,0 +1,41 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local configuration and deployment state
+.env
+.env.*
+!.env.example
+coverage
+playwright-report
+test-results
+
+# Local build, deployment and backup files
+dist-ssr/
+!.env.*.example
+.secrets/
+.docker-smoke-state.json
+backups/
+*.zip
+*.tar
+*.tar.gz

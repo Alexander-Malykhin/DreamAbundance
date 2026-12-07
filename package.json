@@ -1,0 +1,35 @@
+{
+    "name": "dream-abundance-monorepo",
+    "private": true,
+    "version": "1.0.0",
+    "type": "module",
+    "engines": {
+        "node": ">=24.0.0 <25"
+    },
+    "scripts": {
+        "setup": "node scripts/project.mjs setup",
+        "dev": "node scripts/project.mjs dev",
+        "dev:frontend": "node scripts/project.mjs dev:frontend",
+        "dev:backend": "node scripts/project.mjs dev:backend",
+        "build": "node scripts/project.mjs build",
+        "test": "node scripts/project.mjs test",
+        "lint": "node scripts/project.mjs lint",
+        "lint:fix": "node scripts/project.mjs lint:fix",
+        "format": "node scripts/project.mjs format",
+        "format:check": "node scripts/project.mjs format:check",
+        "check": "node scripts/project.mjs check",
+        "db:migrate": "node scripts/project.mjs db:migrate",
+        "admin:create": "node scripts/project.mjs admin:create",
+        "catalog:snapshot": "node scripts/project.mjs catalog:snapshot",
+        "docker:dev": "node scripts/project.mjs docker:dev",
+        "docker:prod": "node scripts/project.mjs docker:prod",
+        "docker:stop": "node scripts/project.mjs docker:stop",
+        "docker:dev:stop": "node scripts/project.mjs docker:dev:stop",
+        "docker:logs": "node scripts/project.mjs docker:logs",
+        "docker:dev:logs": "node scripts/project.mjs docker:dev:logs",
+        "docker:admin": "node scripts/project.mjs docker:admin",
+        "docker:dev:admin": "node scripts/project.mjs docker:dev:admin",
+        "docker:smoke": "node scripts/project.mjs docker:smoke",
+        "db:backup": "node scripts/project.mjs db:backup"
+    }
+}

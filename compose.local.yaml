@@ -1,0 +1,7 @@
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:${LOCAL_DB_PORT:-3307}:3306"
+    networks:
+      - database
+      - application

@@ -1,0 +1,65 @@
+@import 'tailwindcss' source('./');
+@source '../index.html';
+
+@theme {
+    --font-sans: 'Open Sans', Arial, sans-serif;
+    --color-pink: #ff83bb;
+    --color-pink-hover: #ff9ac8;
+    --color-pink-soft: #fbd9e9;
+    --color-mint: #83e5de;
+    --color-mango: #ffd373;
+    --color-coffee: #d7bc9a;
+    --color-background: #0c0b10;
+    --color-background-soft: #111016;
+    --color-background-footer: #09080d;
+    --color-surface: #16141e;
+    --color-surface-raised: #1d1725;
+    --color-surface-deep: #14121b;
+    --color-text: #f8f2f7;
+    --color-text-body: #b6afc0;
+    --color-text-muted: #a19aa9;
+    --color-muted: #a19aa9;
+    --color-yellow: #ffd373;
+    --color-text-soft: #e3dce8;
+    --color-on-accent: #180b15;
+    --color-border: #ffffff1a;
+    --color-border-subtle: #ffffff0b;
+    --color-border-accent: #ff83bb60;
+    --color-border-strong: #704155;
+    --color-accent-wash: #ff83bb0e;
+    --color-header-glass: #0c0b10ed;
+    --color-map-ground: #14171f;
+    --color-surface-top: #14111b;
+    --color-surface-bottom: #0d0c12;
+    --animate-ribbon: ribbon 36s linear infinite;
+
+    @keyframes ribbon {
+        to {
+            transform: translateX(-50%);
+        }
+    }
+}
+
+@font-face {
+    font-family: 'Open Sans';
+    src: url('/fonts/open-sans-regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Open Sans';
+    src: url('/fonts/open-sans-semibold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Open Sans';
+    src: url('/fonts/open-sans-bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}

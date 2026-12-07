@@ -1,0 +1,54 @@
+{
+    "name": "dreamabundanceapi",
+    "version": "1.1.0",
+    "description": "API админки Dream Abundance: каталог, изображения, администраторы",
+    "main": "src/server.js",
+    "scripts": {
+        "setup": "node scripts/setup.js",
+        "dev": "node --watch src/server.js",
+        "start": "node src/server.js",
+        "db:migrate": "node scripts/migrate.js",
+        "db:status": "node scripts/migrate.js --status",
+        "db:seed": "node scripts/seed.js",
+        "admin:create": "node scripts/create-admin.js",
+        "test": "node --import ./tests/setup.js --test --test-concurrency=1 \"tests/*.test.js\"",
+        "test:integration": "node scripts/test-integration.js",
+        "lint": "eslint .",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "check": "npm run lint && npm test",
+        "lint:fix": "eslint . --fix"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "module",
+    "dependencies": {
+        "bcryptjs": "3.0.3",
+        "cors": "2.8.6",
+        "dotenv": "18.0.10",
+        "express": "5.3.0",
+        "express-rate-limit": "8.7.5",
+        "helmet": "8.3.0",
+        "jsonwebtoken": "9.0.3",
+        "multer": "2.5.0",
+        "mysql2": "3.26.1",
+        "sequelize": "6.37.8",
+        "sharp": "0.35.6",
+        "zod": "4.6.7"
+    },
+    "devDependencies": {
+        "@eslint/js": "10.0.1",
+        "eslint": "10.16.0",
+        "globals": "17.15.0",
+        "prettier": "3.10.2",
+        "supertest": "7.3.2"
+    },
+    "private": true,
+    "engines": {
+        "node": ">=24.0.0 <25"
+    },
+    "overrides": {
+        "uuid": "11.1.1"
+    }
+}

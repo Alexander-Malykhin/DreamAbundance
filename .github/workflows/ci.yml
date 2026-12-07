@@ -1,0 +1,52 @@
+name: Project checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      test-db:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-only
+          MYSQL_DATABASE: dream_abundance_test
+          MYSQL_USER: dream_api_test
+          MYSQL_PASSWORD: ci-test-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+      - run: npm run setup
+      - run: npm run check
+      - run: npm --prefix backend run test:integration
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_NAME: dream_abundance_test
+          DB_USER: dream_api_test
+          DB_PASSWORD: ci-test-only
+          DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
+      - run: docker compose config --quiet
+      - run: docker compose -f compose.yaml -f compose.local.yaml config --quiet
+      - run: docker compose -f compose.yaml -f compose.dev.yaml config --quiet
+      - run: npm run docker:prod
+      - run: npm run docker:smoke
+      - run: npm run docker:dev
+      - run: curl --fail --retry 5 --retry-connrefused http://127.0.0.1:5173/api/ready
+      - if: always()
+        run: |
+          npm run docker:dev:stop || true
+          docker compose down

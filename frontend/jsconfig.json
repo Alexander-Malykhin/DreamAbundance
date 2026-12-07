@@ -1,0 +1,18 @@
+{
+    "compilerOptions": {
+        "target": "ESNext",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "allowJs": true,
+        "checkJs": false,
+        "paths": {
+            "@/*": ["./src/*"],
+            "@assets/*": ["./src/assets/*"],
+            "@components/*": ["./src/components/*"],
+            "@pages/*": ["./src/pages/*"],
+            "@ui/*": ["./src/ui/*"]
+        }
+    },
+    "include": ["src/**/*.js", "src/**/*.vue", "src/**/*.json"],
+    "exclude": ["node_modules", "dist"]
+}

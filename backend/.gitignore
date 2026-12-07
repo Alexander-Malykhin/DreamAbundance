@@ -1,0 +1,25 @@
+node_modules/
+.env
+.env.*
+!.env.example
+!.env.test.example
+!.env.production.example
+uploads/**
+!uploads/.gitkeep
+coverage/
+*.log
+.DS_Store
+
+# Local build, deployment and backup files
+dist/
+dist-ssr/
+playwright-report/
+test-results/
+!.env.*.example
+.secrets/
+.docker-smoke-state.json
+backups/
+*.zip
+*.tar
+*.tar.gz
+.idea/

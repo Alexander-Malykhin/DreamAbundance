@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice">
+<defs>
+                <pattern
+                    id="cafe-map-grid"
+                    width="110"
+                    height="95"
+                    patternUnits="userSpaceOnUse"
+                    patternTransform="rotate(-20)"
+                >
+                    <rect
+                        x="12"
+                        y="12"
+                        width="82"
+                        height="65"
+                        rx="8"
+                        fill="#20232b" stroke="#2c303a"
+                        stroke-width="2"
+                    />
+                </pattern>
+            </defs>
+
+            <rect width="900" height="600" fill="#14171f" />
+
+            <rect width="900" height="600" fill="url(#cafe-map-grid)" />
+
+            <path
+                d="M-50 470C150 300 220 650 410 420S650 50 950 200"
+                fill="none"
+                stroke="#172b33"
+                stroke-width="110"
+            />
+
+            <path
+                d="M-50 470C150 300 220 650 410 420S650 50 950 200"
+                fill="none"
+                stroke="#29454d"
+                stroke-width="2"
+            />
+
+            <path
+                d="M-40 145L940 490M180-30L610 650M650-30L260 650"
+                stroke="#4b4c58"
+                stroke-width="24"
+            />
+
+            <path
+                d="M-40 145L940 490M180-30L610 650M650-30L260 650"
+                stroke="#292b35"
+                stroke-width="20"
+            />
+
+            <path
+                stroke="#ff83bb" opacity="0.7"
+                d="M155 460L278 355L402 385L473 261"
+                fill="none"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-dasharray="8 10"
+            />
+</svg>

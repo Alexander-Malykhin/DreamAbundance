@@ -1,0 +1,61 @@
+{
+    "version": 1,
+    "categories": [
+        {
+            "id": 5,
+            "name": "Бабл ти"
+        },
+        {
+            "id": 6,
+            "name": "Десерты"
+        },
+        {
+            "id": 2,
+            "name": "Кофе"
+        },
+        {
+            "id": 4,
+            "name": "Лимонады"
+        }
+    ],
+    "products": [
+        {
+            "id": 1,
+            "categoryId": 5,
+            "name": "Бабл ти «Пикми»",
+            "description": "Для тех самых моментов, когда хочется чего-то необычного.",
+            "ingredients": [
+                "молоко",
+                "клубника"
+            ],
+            "price": "279.00",
+            "isActive": true,
+            "createdAt": "2026-12-06T16:42:18.000Z",
+            "updatedAt": "2026-12-06T16:55:51.000Z",
+            "category": {
+                "id": 5,
+                "name": "Бабл ти"
+            },
+            "images": [
+                {
+                    "id": 1,
+                    "productId": 1,
+                    "path": "/uploads/products/b2729180-7fff-4e2b-b8fb-eb3f624f7bcd.webp",
+                    "isMain": true,
+                    "sort": 1,
+                    "createdAt": "2026-12-06T16:49:21.000Z",
+                    "updatedAt": "2026-12-06T18:42:17.000Z"
+                },
+                {
+                    "id": 7,
+                    "productId": 1,
+                    "path": "/uploads/products/0a64c65e-6034-48b3-877a-138cbe27f466.webp",
+                    "isMain": false,
+                    "sort": 2,
+                    "createdAt": "2026-12-06T17:17:04.000Z",
+                    "updatedAt": "2026-12-06T18:42:17.000Z"
+                }
+            ]
+        }
+    ]
+}

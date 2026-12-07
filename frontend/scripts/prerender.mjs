@@ -24,9 +24,7 @@ export function prerenderPage() {
                     throw new Error('SEO placeholder missing from index.html');
                 }
 
-                const html = template.replace('<!--seo-head-->', () =>
-                    createSeoHead(siteUrl),
-                );
+                const html = template.replace('<!--seo-head-->', () => createSeoHead(siteUrl));
 
                 if (config.command !== 'build') {
                     return html;

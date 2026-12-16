@@ -5,7 +5,7 @@ import eslintConfigPrettier from 'eslint-config-prettier';
 
 export default [
     {
-        ignores: ['dist/**', 'node_modules/**', 'coverage/**'],
+        ignores: ['dist/**', 'dist-android/**', 'android/**', 'node_modules/**', 'coverage/**'],
     },
 
     js.configs.recommended,

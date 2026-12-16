@@ -4,6 +4,11 @@ node_modules
 .env.*
 !.env.example
 dist
+dist-android
+android
+mobile
+capacitor.config.json
+vite.android.config.js
 coverage
 playwright-report
 test-results

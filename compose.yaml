@@ -1,138 +1,140 @@
 name: ${COMPOSE_PROJECT_NAME:-dream-abundance}
 
 x-api: &api
-  image: ${COMPOSE_PROJECT_NAME:-dream-abundance}-api:local
-  build:
-    context: ./backend
-    dockerfile: Dockerfile
-  init: true
-  read_only: true
-  tmpfs:
-    - /tmp:rw,noexec,nosuid,size=16m
-  environment:
-    NODE_ENV: production
-    HOST: 0.0.0.0
-    PORT: 3000
-    DB_HOST: mysql
-    DB_PORT: 3306
-    DB_NAME: ${DB_NAME:-dream_abundance}
-    DB_USER: ${DB_USER:-dream_api}
-    DB_PASSWORD: ${DB_PASSWORD:?Run node scripts/docker-setup.mjs first}
-    DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "false"
-    DB_SERVER_PUBLIC_KEY: /run/secrets/mysql_public_key
-    JWT_SECRET: ${JWT_SECRET:?Run node scripts/docker-setup.mjs first}
-    JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
-    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
-    UPLOAD_DIR: /app/uploads
-    TRUST_PROXY_HOPS: 1
-  secrets:
-    - mysql_public_key
-  networks:
-    - database
-
-services:
-  mysql:
-    image: mysql:8.4
-    restart: unless-stopped
-    entrypoint: ["/bin/sh", "/opt/dream/mysql-entrypoint.sh"]
-    command:
-      - mysqld
-      - --character-set-server=utf8mb4
-      - --collation-server=utf8mb4_unicode_ci
-      - --caching-sha2-password-auto-generate-rsa-keys=OFF
-      - --caching-sha2-password-private-key-path=/run/mysql-keys/private.pem
-      - --caching-sha2-password-public-key-path=/run/mysql-keys/public.pem
-    environment:
-      MYSQL_DATABASE: ${DB_NAME:-dream_abundance}
-      MYSQL_USER: ${DB_USER:-dream_api}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?Run node scripts/docker-setup.mjs first}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Run node scripts/docker-setup.mjs first}
-    secrets:
-      - mysql_private_key
-      - mysql_public_key
-    configs:
-      - source: mysql_entrypoint
-        target: /opt/dream/mysql-entrypoint.sh
-    volumes:
-      - mysql_data:/var/lib/mysql
-    tmpfs:
-      - /run/mysql-keys:rw,noexec,nosuid,size=1m,mode=0700
-    networks:
-      - database
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          MYSQL_PWD="$${MYSQL_PASSWORD}"
-          mysql --protocol=tcp --host=127.0.0.1 --user="$${MYSQL_USER}"
-          --database="$${MYSQL_DATABASE}" --ssl-mode=DISABLED
-          --server-public-key-path=/run/mysql-keys/public.pem
-          --batch --skip-column-names --execute='SELECT 1' > /dev/null
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 30s
-
-  migrate:
-    <<: *api
-    command: ["node", "scripts/migrate.js"]
-    restart: "no"
-    healthcheck:
-      disable: true
-    depends_on:
-      mysql:
-        condition: service_healthy
-
-  api:
-    <<: *api
-    restart: unless-stopped
-    stop_grace_period: 15s
-    volumes:
-      - uploads_data:/app/uploads
-    networks:
-      - application
-      - database
-    depends_on:
-      mysql:
-        condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
-
-  frontend:
-    image: ${COMPOSE_PROJECT_NAME:-dream-abundance}-frontend:local
+    image: ${COMPOSE_PROJECT_NAME:-dream-abundance}-api:local
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        VITE_SITE_URL: ${VITE_SITE_URL:-}
-        CATALOG_SNAPSHOT_FILE: ${CATALOG_SNAPSHOT_FILE:-deploy/catalog.snapshot.json}
-    restart: unless-stopped
+        context: ./backend
+        dockerfile: Dockerfile
+    init: true
     read_only: true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
-    ports:
-      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+        - /tmp:rw,noexec,nosuid,size=16m
+    environment:
+        NODE_ENV: production
+        HOST: 0.0.0.0
+        PORT: 3000
+        DB_HOST: mysql
+        DB_PORT: 3306
+        DB_NAME: ${DB_NAME:-dream_abundance}
+        DB_USER: ${DB_USER:-dream_api}
+        DB_PASSWORD: ${DB_PASSWORD:?Run node scripts/docker-setup.mjs first}
+        DB_ALLOW_PUBLIC_KEY_RETRIEVAL: 'false'
+        DB_SERVER_PUBLIC_KEY: /run/secrets/mysql_public_key
+        JWT_SECRET: ${JWT_SECRET:?Run node scripts/docker-setup.mjs first}
+        JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+        CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+        UPLOAD_DIR: /app/uploads
+        TRUST_PROXY_HOPS: 1
+    secrets:
+        - mysql_public_key
     networks:
-      - application
-    depends_on:
-      api:
-        condition: service_healthy
+        - database
+
+services:
+    mysql:
+        image: mysql:8.4
+        restart: unless-stopped
+        entrypoint: ['/bin/sh', '/opt/dream/mysql-entrypoint.sh']
+        command:
+            - mysqld
+            - --character-set-server=utf8mb4
+            - --collation-server=utf8mb4_unicode_ci
+            - --caching-sha2-password-auto-generate-rsa-keys=OFF
+            - --caching-sha2-password-private-key-path=/run/mysql-keys/private.pem
+            - --caching-sha2-password-public-key-path=/run/mysql-keys/public.pem
+        environment:
+            MYSQL_DATABASE: ${DB_NAME:-dream_abundance}
+            MYSQL_USER: ${DB_USER:-dream_api}
+            MYSQL_PASSWORD: ${DB_PASSWORD:?Run node scripts/docker-setup.mjs first}
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Run node scripts/docker-setup.mjs first}
+        secrets:
+            - mysql_private_key
+            - mysql_public_key
+        configs:
+            - source: mysql_entrypoint
+              target: /opt/dream/mysql-entrypoint.sh
+        volumes:
+            - mysql_data:/var/lib/mysql
+        tmpfs:
+            - /run/mysql-keys:rw,noexec,nosuid,size=1m,mode=0700
+        networks:
+            - database
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - >-
+                    MYSQL_PWD="$${MYSQL_PASSWORD}"
+                    mysql --protocol=tcp --host=127.0.0.1 --user="$${MYSQL_USER}"
+                    --database="$${MYSQL_DATABASE}" --ssl-mode=DISABLED
+                    --server-public-key-path=/run/mysql-keys/public.pem
+                    --batch --skip-column-names --execute='SELECT 1' > /dev/null
+            interval: 5s
+            timeout: 5s
+            retries: 30
+            start_period: 30s
+
+    migrate:
+        <<: *api
+        command: ['node', 'scripts/migrate.js']
+        restart: 'no'
+        healthcheck:
+            disable: true
+        depends_on:
+            mysql:
+                condition: service_healthy
+
+    api:
+        <<: *api
+        restart: unless-stopped
+        stop_grace_period: 15s
+        ports:
+            - '127.0.0.1:3000:3000'
+        volumes:
+            - uploads_data:/app/uploads
+        networks:
+            - application
+            - database
+        depends_on:
+            mysql:
+                condition: service_healthy
+            migrate:
+                condition: service_completed_successfully
+
+    frontend:
+        image: ${COMPOSE_PROJECT_NAME:-dream-abundance}-frontend:local
+        build:
+            context: ./frontend
+            dockerfile: Dockerfile
+            args:
+                VITE_SITE_URL: ${VITE_SITE_URL:-}
+                CATALOG_SNAPSHOT_FILE: ${CATALOG_SNAPSHOT_FILE:-deploy/catalog.snapshot.json}
+        restart: unless-stopped
+        read_only: true
+        tmpfs:
+            - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+        ports:
+            - '${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080'
+        networks:
+            - application
+        depends_on:
+            api:
+                condition: service_healthy
 
 volumes:
-  mysql_data:
-  uploads_data:
+    mysql_data:
+    uploads_data:
 
 networks:
-  application:
-  database:
-    internal: true
+    application:
+    database:
+        internal: true
 
 secrets:
-  mysql_private_key:
-    file: ./.secrets/mysql-private.pem
-  mysql_public_key:
-    file: ./.secrets/mysql-public.pem
+    mysql_private_key:
+        file: ./.secrets/mysql-private.pem
+    mysql_public_key:
+        file: ./.secrets/mysql-public.pem
 
 configs:
-  mysql_entrypoint:
-    file: ./deploy/mysql-entrypoint.sh
+    mysql_entrypoint:
+        file: ./deploy/mysql-entrypoint.sh

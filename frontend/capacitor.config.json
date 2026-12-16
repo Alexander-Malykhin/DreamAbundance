@@ -1,0 +1,17 @@
+{
+    "appId": "com.dreamabundance.app",
+    "appName": "Мечта изобилия",
+    "webDir": "dist-android",
+    "backgroundColor": "#0c0b10",
+    "plugins": {
+        "SystemBars": { "insetsHandling": "native", "style": "DARK" },
+        "StatusBar": { "style": "DARK" },
+        "SplashScreen": {
+            "launchAutoHide": true,
+            "launchShowDuration": 3000,
+            "launchFadeOutDuration": 180,
+            "backgroundColor": "#0c0b10",
+            "showSpinner": false
+        }
+    }
+}

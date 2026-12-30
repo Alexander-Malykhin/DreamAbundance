@@ -26,6 +26,9 @@ export const useCatalogStore = defineStore('catalog', () => {
 
     const isCategoriesLoading = ref(false);
     const isProductsLoading = ref(false);
+    const isAppending = ref(false);
+    const pageTotals = ref({});
+    const completeTotals = ref(null);
     const isProductLoading = ref(false);
     const isFullMenuLoading = ref(false);
 
@@ -81,6 +84,36 @@ export const useCatalogStore = defineStore('catalog', () => {
         return pagination.value.page < pagination.value.totalPages;
     });
 
+    // A partial page cannot tell us which categories are empty.
+    function countProducts(items) {
+        const totals = { all: 0 };
+        for (const product of items) {
+            if (product.isActive === false) continue;
+            totals.all++;
+            totals[product.categoryId] = (totals[product.categoryId] ?? 0) + 1;
+        }
+        return totals;
+    }
+
+    const knownTotals = computed(() => {
+        const totals =
+            completeTotals.value ??
+            (isFullMenuInitialized.value ? countProducts(allProducts.value) : null);
+        const result = { ...totals, ...pageTotals.value };
+        if (totals) {
+            for (const { id } of categories.value) result[id] ??= 0;
+        }
+        return result;
+    });
+
+    const pendingCards = computed(() => {
+        if (!isProductsLoading.value || (products.value.length && !isAppending.value)) return 0;
+        const { limit, total } = pagination.value;
+        if (isAppending.value) return Math.min(limit, Math.max(0, total - products.value.length));
+        const count = knownTotals.value[selectedCategoryId.value ?? 'all'];
+        return count == null ? null : Math.min(limit, count);
+    });
+
     function loadCategories() {
         if (categoriesPromise) return categoriesPromise;
 
@@ -108,6 +141,7 @@ export const useCatalogStore = defineStore('catalog', () => {
         const requestId = ++productsRequestId;
 
         isProductsLoading.value = true;
+        isAppending.value = append;
         productsError.value = null;
 
         const params = {
@@ -144,6 +178,17 @@ export const useCatalogStore = defineStore('catalog', () => {
                 ...data.pagination,
             };
 
+            if (
+                params.categoryId === undefined &&
+                products.value.length === data.pagination.total
+            ) {
+                completeTotals.value = countProducts(products.value);
+                pageTotals.value = {};
+                if (isFullMenuInitialized.value) allProducts.value = products.value;
+            } else if (Number.isInteger(data.pagination.total)) {
+                pageTotals.value[params.categoryId ?? 'all'] = data.pagination.total;
+            }
+
             return data;
         } catch (err) {
             if (requestId !== productsRequestId) return null;
@@ -154,6 +199,7 @@ export const useCatalogStore = defineStore('catalog', () => {
         } finally {
             if (requestId === productsRequestId) {
                 isProductsLoading.value = false;
+                isAppending.value = false;
             }
         }
     }
@@ -207,6 +253,8 @@ export const useCatalogStore = defineStore('catalog', () => {
                 ]);
                 if (groups === null) throw new Error('Categories are unavailable');
                 allProducts.value = items;
+                completeTotals.value = null;
+                pageTotals.value = {};
                 isFullMenuInitialized.value = true;
                 fullMenuFetchedAt.value = Date.now();
                 return items;
@@ -301,6 +349,8 @@ export const useCatalogStore = defineStore('catalog', () => {
         pagination,
         filters,
         menuItems,
+        knownTotals,
+        pendingCards,
         fullMenu,
 
         isInitialized,

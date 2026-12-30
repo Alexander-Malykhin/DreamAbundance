@@ -79,6 +79,24 @@ describe('Public catalog store', () => {
         expect(store.isFullMenuLoading).toBe(false);
     });
 
+    it('limits hydrated counts to one page and prefers newer category totals', async () => {
+        const store = useCatalogStore();
+        store.$patch({
+            categories: catalogCategories,
+            allProducts: Array.from({ length: 19 }, (_, id) => ({ id, categoryId: 2 })),
+            isFullMenuInitialized: true,
+        });
+        const request = store.selectCategory(2);
+        expect(store.pendingCards).toBe(12);
+        await request;
+        expect(store.knownTotals[2]).toBe(2);
+        await store.selectCategory(1);
+        const next = store.selectCategory(2);
+        expect(store.pendingCards).toBe(2);
+        await next;
+        expect(store.pendingCards).toBe(0);
+    });
+
     it('does not replace the new category with an older delayed response', async () => {
         const store = useCatalogStore();
         const old = deferred();

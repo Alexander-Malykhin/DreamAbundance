@@ -62,7 +62,9 @@ const { imageElement, isImageLoading, hasImageError, onImageLoad, onImageError }
             class="relative my-4 flex aspect-square min-w-0 items-center justify-center overflow-hidden rounded-xl"
             :aria-busy="isImageLoading"
         >
-            <BaseSkeleton v-if="isImageLoading" class="absolute inset-0 rounded-xl" />
+            <Transition name="photo">
+                <BaseSkeleton v-if="isImageLoading" class="absolute inset-0 rounded-xl" />
+            </Transition>
             <img
                 v-if="item.image && !hasImageError"
                 ref="imageElement"
@@ -73,7 +75,8 @@ const { imageElement, isImageLoading, hasImageError, onImageLoad, onImageError }
                 loading="lazy"
                 decoding="async"
                 draggable="false"
-                class="relative size-full select-none rounded-xl object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
+                class="relative size-full select-none rounded-xl object-cover transition-[opacity,scale] duration-300 group-hover:scale-105 motion-reduce:scale-100 motion-reduce:transition-none"
+                :class="isImageLoading && 'opacity-0'"
                 @load="onImageLoad"
                 @error="onImageError"
             />
@@ -127,3 +130,15 @@ const { imageElement, isImageLoading, hasImageError, onImageLoad, onImageError }
         </div>
     </article>
 </template>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+    .photo-leave-active {
+        transition: opacity 220ms;
+        animation: none;
+    }
+    .photo-leave-to {
+        opacity: 0;
+    }
+}
+</style>

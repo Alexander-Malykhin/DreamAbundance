@@ -7,6 +7,7 @@ import * as catalogApi from '@/api/catalog.js';
 import { useCatalogStore } from '@/stores/catalog.js';
 
 import { mountWithPinia } from './helpers/mountWithPinia.js';
+import { deferred } from './helpers/deferred.js';
 
 import {
     configureCatalogMocks,
@@ -79,6 +80,25 @@ describe('Full menu disclosure', () => {
         expect(wrapper.get('summary').attributes('aria-expanded')).toBe('false');
 
         expect(wrapper.get('summary').text()).toContain('Посмотреть полное меню');
+    });
+
+    it('allocates exactly the known rows per nonempty group while loading', async () => {
+        wrapper = mountWithPinia(FullMenu);
+        const store = useCatalogStore();
+        await store.initialize();
+        const pending = deferred();
+        catalogApi.getAllCatalogProducts.mockReturnValueOnce(pending.promise);
+        const details = wrapper.get('details');
+        details.element.open = true;
+        await details.trigger('toggle');
+        const groups = wrapper.findAll('[role="status"] > div[aria-hidden="true"]');
+        expect(groups.map((group) => group.findAll(':scope > div.flex').length)).toEqual([
+            1, 2, 1, 1,
+        ]);
+        pending.resolve(catalogProducts);
+        await flushPromises();
+        expect(wrapper.find('[role="status"]').exists()).toBe(false);
+        expect(wrapper.findAll('dt')).toHaveLength(catalogProducts.length);
     });
 
     it('loads all products after opening the full menu', async () => {

@@ -63,8 +63,22 @@ const ingredients = computed(() => {
     return product.value.ingredients ?? [];
 });
 
-const handleClose = () => {
-    dialog.value?.close();
+let closing = false;
+
+const handleClose = async () => {
+    if (closing) return;
+    closing = true;
+    const element = dialog.value;
+    if (element?.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        const exit = element.animate([{ opacity: 0, transform: 'translateY(10px) scale(.99)' }], {
+            duration: 160,
+            easing: 'ease-in',
+            fill: 'forwards',
+        });
+        await exit.finished.catch(() => {});
+    }
+    if (!dialog.value) return;
+    dialog.value.close();
 
     emit('close');
 };
@@ -245,3 +259,25 @@ onBeforeUnmount(() => {
         </dialog>
     </Teleport>
 </template>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+    dialog[open] {
+        animation: product-in 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    dialog[open]::backdrop {
+        animation: backdrop-in 220ms ease-out;
+    }
+}
+@keyframes product-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+    }
+}
+@keyframes backdrop-in {
+    from {
+        opacity: 0;
+    }
+}
+</style>

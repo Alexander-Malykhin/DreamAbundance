@@ -17,7 +17,11 @@ import * as productsApi from '@/api/products.js';
 import * as categoriesApi from '@/api/categories.js';
 import * as catalogApi from '@/api/catalog.js';
 import { deferred } from './helpers/deferred.js';
-import { configureCatalogMocks, catalogProducts } from './helpers/mockCatalog.js';
+import {
+    configureCatalogMocks,
+    catalogProducts,
+    createCatalogResponse,
+} from './helpers/mockCatalog.js';
 import { installDialogMethods } from './helpers/dialog.js';
 
 vi.mock('@/api/products.js', () => ({
@@ -130,12 +134,13 @@ describe('Loading state transitions', () => {
         expect(wrapper.text()).toContain(user.email);
     });
 
-    it('uses product-shaped skeletons only before the public catalog has data', async () => {
+    it('does not guess the catalog size on a cold load or flash placeholders on refresh', async () => {
         const response = deferred();
         catalogApi.getCatalogProducts.mockReturnValueOnce(response.promise);
         const wrapper = mount(Menu, { global: { plugins: [pinia] } });
         await nextTick();
-        expect(wrapper.findAllComponents(MenuCardSkeleton)).toHaveLength(4);
+        expect(wrapper.findAllComponents(MenuCardSkeleton)).toHaveLength(0);
+        expect(wrapper.find('.menu-progress').exists()).toBe(true);
         expect(wrapper.get('#menu-track').attributes('aria-busy')).toBe('true');
         response.resolve({ items: catalogProducts, pagination: { page: 1, totalPages: 1 } });
         await flushPromises();
@@ -153,6 +158,73 @@ describe('Loading state transitions', () => {
         await nextTick();
         expect(wrapper.text()).toContain(catalogProducts[0].name);
         expect(wrapper.get('[role="alert"]').text()).toContain('Не удалось обновить меню');
+    });
+
+    it('matches each filter and drops obsolete placeholders even with reversed responses', async () => {
+        const wrapper = mount(Menu, { global: { plugins: [pinia] } });
+        await flushPromises();
+        const store = useCatalogStore();
+        const placeholders = () => wrapper.findAllComponents(MenuCardSkeleton).length;
+        const first = deferred();
+        const second = deferred();
+        const all = deferred();
+        catalogApi.getCatalogProducts
+            .mockReturnValueOnce(first.promise)
+            .mockReturnValueOnce(second.promise)
+            .mockReturnValueOnce(all.promise);
+        const old = store.selectCategory(2);
+        await nextTick();
+        expect(placeholders()).toBe(2);
+        const current = store.selectCategory(1);
+        await nextTick();
+        expect(placeholders()).toBe(1);
+        second.resolve(createCatalogResponse({ categoryId: 1 }));
+        await current;
+        first.resolve(createCatalogResponse({ categoryId: 2 }));
+        await old;
+        expect(placeholders()).toBe(0);
+        expect(wrapper.findAllComponents(MenuCard)).toHaveLength(1);
+        const unfiltered = store.selectCategory(null);
+        await nextTick();
+        expect(placeholders()).toBe(catalogProducts.length);
+        all.resolve(createCatalogResponse());
+        await unfiltered;
+    });
+
+    it('reserves no cards for a known empty category', async () => {
+        catalogApi.getCatalogProducts.mockResolvedValueOnce({
+            items: [catalogProducts[0]],
+            pagination: { page: 1, total: 1, totalPages: 1 },
+        });
+        const wrapper = mount(Menu, { global: { plugins: [pinia] } });
+        await flushPromises();
+        const empty = deferred();
+        catalogApi.getCatalogProducts.mockReturnValueOnce(empty.promise);
+        const request = useCatalogStore().selectCategory(4);
+        await nextTick();
+        expect(wrapper.findAllComponents(MenuCardSkeleton)).toHaveLength(0);
+        expect(wrapper.find('.menu-progress').exists()).toBe(false);
+        empty.resolve({ items: [], pagination: { page: 1, total: 0, totalPages: 0 } });
+        await request;
+        expect(wrapper.text()).toContain('В этой категории пока нет товаров');
+    });
+
+    it('only appends placeholders for the remaining rows of the last page', async () => {
+        const store = useCatalogStore();
+        store.pagination.limit = 3;
+        const wrapper = mount(Menu, { global: { plugins: [pinia] } });
+        await flushPromises();
+        const page = deferred();
+        catalogApi.getCatalogProducts.mockReturnValueOnce(page.promise);
+        const request = store.loadMore();
+        await nextTick();
+        expect(wrapper.findAllComponents(MenuCard)).toHaveLength(3);
+        expect(wrapper.findAllComponents(MenuCardSkeleton)).toHaveLength(2);
+        page.resolve(createCatalogResponse({ page: 2, limit: 3 }));
+        await request;
+        await nextTick();
+        expect(wrapper.findAllComponents(MenuCardSkeleton)).toHaveLength(0);
+        expect(wrapper.findAllComponents(MenuCard)).toHaveLength(5);
     });
 
     it('ends a photo skeleton on load or error and starts it for a different source', async () => {

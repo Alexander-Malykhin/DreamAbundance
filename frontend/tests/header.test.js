@@ -10,8 +10,10 @@ describe('Header', () => {
         expect(orders.every((link) => link.attributes('href') === '#custom')).toBe(true);
         const burger = wrapper.get('.burger');
         expect(burger.attributes('aria-expanded')).toBe('false');
+        expect(wrapper.get('.mobile-panel').attributes('inert')).toBeDefined();
         await burger.trigger('click');
         expect(burger.attributes('aria-expanded')).toBe('true');
+        expect(wrapper.get('.mobile-panel').attributes('inert')).toBeUndefined();
         expect(wrapper.get('#mobile-menu').attributes('hidden')).toBeUndefined();
         await wrapper.get('#mobile-menu a[href="#menu"]').trigger('click');
         expect(burger.attributes('aria-expanded')).toBe('false');

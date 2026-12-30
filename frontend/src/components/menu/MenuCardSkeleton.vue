@@ -5,7 +5,7 @@ import BaseSkeleton from '@ui/BaseSkeleton.vue';
 <template>
     <div
         aria-hidden="true"
-        class="flex h-full flex-col rounded-2xl border border-border-subtle bg-linear-to-br from-surface-raised to-surface-deep p-5 sm:p-6"
+        class="shimmer relative flex h-full flex-col overflow-hidden rounded-2xl border border-border-subtle bg-linear-to-br from-surface-raised to-surface-deep p-5 sm:p-6"
     >
         <BaseSkeleton class="h-6 w-1/2" />
         <BaseSkeleton class="my-4 aspect-square w-full rounded-xl" />
@@ -23,3 +23,21 @@ import BaseSkeleton from '@ui/BaseSkeleton.vue';
         </div>
     </div>
 </template>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+    .shimmer::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 30%, #ffcae40c 50%, transparent 70%);
+        transform: translateX(-100%);
+        animation: sweep 1.65s ease-in-out infinite;
+    }
+}
+@keyframes sweep {
+    to {
+        transform: translateX(100%);
+    }
+}
+</style>

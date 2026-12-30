@@ -65,14 +65,29 @@ onBeforeUnmount(() => {
             </div>
             <HeaderBurger :open="open" @toggle="open = !open" />
         </MainContainer>
-        <HeaderNavigation
-            id="mobile-menu"
-            :hidden="!open"
-            mobile
-            :active="active"
-            @navigate="close"
+        <div
+            class="mobile-panel grid lg:hidden"
+            :class="open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+            :inert="open ? null : true"
+            :aria-hidden="!open"
         >
-            <BaseButton href="#custom" size="small" @click="close">Заказать десерт</BaseButton>
-        </HeaderNavigation>
+            <div class="min-h-0 overflow-clip">
+                <HeaderNavigation id="mobile-menu" mobile :active="active" @navigate="close">
+                    <BaseButton href="#custom" size="small" @click="close"
+                        >Заказать десерт</BaseButton
+                    >
+                </HeaderNavigation>
+            </div>
+        </div>
     </header>
 </template>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+    .mobile-panel {
+        transition:
+            grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 200ms ease;
+    }
+}
+</style>

@@ -53,10 +53,15 @@ try {
     assert.match(asset.headers.get('content-type') || '', /javascript/);
     await asset.arrayBuffer();
 
-    const admin = await request('/admin/login');
-    assert.match(admin.headers.get('cache-control') || '', /no-store/);
-    assert.match(admin.headers.get('x-robots-tag') || '', /noindex/);
-    await admin.text();
+    for (const path of ['/admin', '/admin/login', '/admin/dashboard', '/admin/products/1/edit']) {
+        const admin = await request(path);
+        assert.match(admin.headers.get('cache-control') || '', /no-store/);
+        assert.match(admin.headers.get('x-robots-tag') || '', /noindex/);
+        const adminHtml = await admin.text();
+        assert.ok(adminHtml.includes(script[1]), 'Missing application entry on ' + path);
+        assert.match(adminHtml, /name="robots" content="noindex/);
+        assert.doesNotMatch(adminHtml, /catalog-initial-state|hero-title|id="menu"/);
+    }
 
     const missing = randomUUID();
     for (const path of [

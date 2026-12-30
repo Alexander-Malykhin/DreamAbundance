@@ -108,9 +108,12 @@ describe('Hero drink selection', () => {
     });
     it('renders the main product image and uses a placeholder on error', async () => {
         const wrapper = mountHero();
-        const photo = wrapper.get('.hero-stage img');
+        expect(wrapper.findAll('.hero-drink')).toHaveLength(1);
+        expect(wrapper.find('[role="tab"] .hero-drink').exists()).toBe(false);
+        const photo = wrapper.get('.hero-stage .hero-drink img');
         expect(photo.attributes('src')).toBe('/uploads/products/pickme.webp');
         await photo.trigger('error');
+        expect(wrapper.find('.hero-drink').exists()).toBe(false);
         expect(wrapper.find('.hero-stage img').exists()).toBe(false);
         expect(wrapper.get('.hero-stage').text()).toContain('Фотография пока отсутствует');
     });

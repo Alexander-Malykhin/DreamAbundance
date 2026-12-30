@@ -9,6 +9,15 @@ import { prerenderPage } from './scripts/prerender.mjs';
 export default defineConfig({
     plugins: [vue(), tailwindcss(), prerenderPage()],
 
+    build: {
+        rolldownOptions: {
+            input: {
+                home: fileURLToPath(new URL('./index.html', import.meta.url)),
+                admin: fileURLToPath(new URL('./admin.html', import.meta.url)),
+            },
+        },
+    },
+
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url)),

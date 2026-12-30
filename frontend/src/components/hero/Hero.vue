@@ -165,6 +165,7 @@ onBeforeUnmount(() => {
                 />
                 <div
                     class="pointer-events-none absolute inset-x-12 bottom-4 h-10 rounded-full bg-current opacity-10 blur-xl"
+                    :class="{ 'drink-shadow': activeProduct?.image }"
                     aria-hidden="true"
                 />
                 <span
@@ -322,3 +323,27 @@ onBeforeUnmount(() => {
         </MainContainer>
     </section>
 </template>
+
+<style scoped>
+.hero-stage {
+    --drink-cycle: 4.6s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .drink-shadow {
+        animation: shadow var(--drink-cycle) ease-in-out infinite;
+    }
+}
+
+@keyframes shadow {
+    0%,
+    100% {
+        scale: 1;
+        opacity: 0.14;
+    }
+    50% {
+        scale: 0.82;
+        opacity: 0.07;
+    }
+}
+</style>

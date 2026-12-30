@@ -5,6 +5,14 @@ import { readFile, stat } from 'node:fs/promises';
 import { createSeoHead, normalizeSiteUrl } from './seo.mjs';
 
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+const adminHtml = await readFile(new URL('../dist/admin.html', import.meta.url), 'utf8');
+
+assert.match(adminHtml, /id="app"/);
+assert.match(adminHtml, /name="robots" content="noindex/);
+assert.doesNotMatch(adminHtml, /catalog-initial-state|hero-title|id="menu"|rel="canonical"/);
+const entry = (page) => page.match(/<script\b[^>]*\bsrc="(\/assets\/[^"]+\.js)"/)?.[1];
+assert.ok(entry(adminHtml), 'Admin HTML needs a built application entry');
+assert.equal(entry(adminHtml), entry(html));
 
 function escapeHtml(value) {
     return String(value)

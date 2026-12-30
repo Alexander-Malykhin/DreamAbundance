@@ -92,10 +92,19 @@ export function createAppRouter(server = false) {
     });
 
     if (!server) {
-        const publicTitle = document.title;
+        const publicTitle = window.location.pathname.startsWith('/admin')
+            ? 'Мечта изобилия'
+            : document.title;
+        const robots = document.querySelector('meta[name="robots"]');
         router.afterEach((to, _from, failure) => {
             if (failure) return;
             document.title = to.meta.title ? `${to.meta.title} — Мечта изобилия` : publicTitle;
+            if (robots) {
+                robots.content =
+                    to.name === 'home'
+                        ? 'index, follow, max-image-preview:large'
+                        : 'noindex, nofollow, noarchive';
+            }
         });
 
         router.beforeEach(async (to) => {

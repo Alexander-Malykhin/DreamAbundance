@@ -4,12 +4,27 @@ import vue from '@vitejs/plugin-vue';
 import { createSeoHead, normalizeSiteUrl } from './seo.mjs';
 import { loadBuildCatalog } from './catalog-snapshot.mjs';
 
+// Match the production nginx fallback for direct admin navigations.
+function serveAdminRoutes(server) {
+    server.middlewares.use((request, _response, next) => {
+        if (
+            /^\/admin(?:[/?]|$)/.test(request.url) &&
+            request.headers.accept?.includes('text/html')
+        ) {
+            request.url = '/admin.html';
+        }
+        next();
+    });
+}
+
 export function prerenderPage() {
     let config;
     let siteUrl;
 
     return {
         name: 'cafe-static-page',
+        configureServer: serveAdminRoutes,
+        configurePreviewServer: serveAdminRoutes,
 
         configResolved(resolvedConfig) {
             config = resolvedConfig;
@@ -19,7 +34,9 @@ export function prerenderPage() {
         transformIndexHtml: {
             order: 'pre',
 
-            async handler(template) {
+            async handler(template, context) {
+                if (context.path === '/admin.html') return template;
+
                 if (!template.includes('<!--seo-head-->')) {
                     throw new Error('SEO placeholder missing from index.html');
                 }
